@@ -8,7 +8,7 @@ variables:
 
 .build_template:
   before_script:
-    - apt-get update && apt-get install -y curl git unzip tar bash build-essential
+    - apt-get update && apt-get install -y curl git unzip tar bash build-essential nodejs npm golang-go
   script:
     - mkdir -p build/nvim-config/nvim
     - cp -r lua init.lua build/nvim-config/nvim/

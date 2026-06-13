@@ -4,7 +4,7 @@ stages:
   - build
 
 variables:
-  NVIM_VERSION: "v0.12"
+  NVIM_VERSION: "v0.10.1"
 
 .build_template:
   before_script:
@@ -15,19 +15,19 @@ variables:
     - "[ -f lazy-lock.json ] && cp lazy-lock.json build/nvim-config/nvim/ || echo 'lazy-lock.json not found, skipping'"
     - |
       if [ "$TARGET_OS" = "linux" ]; then
-        URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-linux-x86_64.tar.gz"
-        curl -LO "$URL"
-        tar xzf nvim-linux-x86_64.tar.gz -C build/
+        URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-linux64.tar.gz"
+        curl -fL "$URL" -o nvim.tar.gz
+        tar xzf nvim.tar.gz -C build/
         mv build/nvim-linux64 build/nvim-bin
       elif [ "$TARGET_OS" = "macos" ]; then
         URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-macos-x86_64.tar.gz"
-        curl -LO "$URL"
-        tar xzf nvim-macos-x86_64.tar.gz -C build/
+        curl -fL "$URL" -o nvim.tar.gz
+        tar xzf nvim.tar.gz -C build/
         mv build/nvim-macos-x86_64 build/nvim-bin
       elif [ "$TARGET_OS" = "windows" ]; then
         URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-win64.zip"
-        curl -LO "$URL"
-        unzip nvim-win64.zip -d build/
+        curl -fL "$URL" -o nvim.zip
+        unzip nvim.zip -d build/
         mv build/nvim-win64 build/nvim-bin
       fi
     - export XDG_CONFIG_HOME="$(pwd)/build/nvim-config"

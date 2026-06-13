@@ -8,7 +8,7 @@ variables:
 
 .build_template:
   before_script:
-    - apt-get update && apt-get install -y curl git unzip tar bash build-essential nodejs npm golang-go
+    - apt-get update && apt-get install -y curl git unzip tar bash build-essential nodejs npm golang-go luarocks liblua5.1-0-dev
   script:
     - mkdir -p build/nvim-config/nvim
     - cp -r lua init.lua build/nvim-config/nvim/
@@ -35,8 +35,8 @@ variables:
     - export XDG_STATE_HOME="$(pwd)/build/nvim-state"
     # Pre-install plugins and LSPs
     - ./build/nvim-bin/bin/nvim --headless "+Lazy! sync" +qa
-    - ./build/nvim-bin/bin/nvim --headless "+Lazy! sync" +qa
     - ./build/nvim-bin/bin/nvim --headless "+MasonInstall lua-language-server rust-analyzer vtsls tailwindcss-language-server angular-language-server json-lsp sqls emmet-ls stylua prettier sql-formatter" +qa
+    - ./build/nvim-bin/bin/nvim --headless "+lua local registry = require('mason-registry'); local packages = {'lua-language-server', 'rust-analyzer', 'vtsls', 'tailwindcss-language-server', 'angular-language-server', 'json-lsp', 'sqls', 'emmet-ls', 'stylua', 'prettier', 'sql-formatter'}; local all_installed = false; while not all_installed do all_installed = true; for _, p in ipairs(packages) do if not registry.is_installed(p) then all_installed = false; break end end if not all_installed then vim.wait(5000) end end" +qa
     # Package everything
     - tar -czf nvim-portable-${TARGET_OS}.tar.gz build/
   artifacts:

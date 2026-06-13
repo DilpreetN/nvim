@@ -13,5 +13,8 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
     spec = "vim_config.lazy",
-    change_detection = { notify = false }
+    change_detection = { notify = false },
+    rocks = {
+        hererocks = true,
+    },
 })

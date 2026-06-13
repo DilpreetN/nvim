@@ -4,7 +4,7 @@ stages:
   - build
 
 variables:
-  NVIM_VERSION: "v0.10.1"
+  NVIM_VERSION: "v0.12.3"
 
 .build_template:
   before_script:
@@ -35,7 +35,8 @@ variables:
     - export XDG_STATE_HOME="$(pwd)/build/nvim-state"
     # Pre-install plugins and LSPs
     - ./build/nvim-bin/bin/nvim --headless "+Lazy! sync" +qa
-    - ./build/nvim-bin/bin/nvim --headless "+MasonInstall lua-language-server rust-analyzer vtsls tailwindcss-language-server angular-language-server json-lsp sqls emmet-ls delve codelldb stylua prettier sql-formatter" +qa
+    - ./build/nvim-bin/bin/nvim --headless "+Lazy! sync" +qa
+    - ./build/nvim-bin/bin/nvim --headless "+MasonInstall lua-language-server rust-analyzer vtsls tailwindcss-language-server angular-language-server json-lsp sqls emmet-ls stylua prettier sql-formatter" +qa
     # Package everything
     - tar -czf nvim-portable-${TARGET_OS}.tar.gz build/
   artifacts:

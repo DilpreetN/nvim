@@ -32,7 +32,9 @@ return {
 		local navic = require("nvim-navic")
 		require("fidget").setup({})
 		require("mason").setup()
-		require("mason-lspconfig").setup({
+
+		local mason_lspconfig = require("mason-lspconfig")
+		mason_lspconfig.setup({
 			ensure_installed = {
 				"lua_ls",
 				"rust_analyzer",
@@ -45,7 +47,11 @@ return {
 			},
 			handlers = {
 				function(server_name) -- default handler (optional)
-					require("lspconfig")[server_name].setup({
+					local status_ok, lspconfig = pcall(require, "lspconfig")
+					if not status_ok then
+						return
+					end
+					lspconfig[server_name].setup({
 						capabilities = capabilities,
 						on_attach = function(client, bufnr)
 							if client.server_capabilities.documentSymbolProvider then
@@ -56,7 +62,10 @@ return {
 				end,
 
 				["lua_ls"] = function()
-					local lspconfig = require("lspconfig")
+					local status_ok, lspconfig = pcall(require, "lspconfig")
+					if not status_ok then
+						return
+					end
 
 					lspconfig.lua_ls.setup({
 						capabilities = capabilities,
@@ -91,7 +100,10 @@ return {
 					})
 				end,
 				["tailwindcss"] = function()
-					local lspconfig = require("lspconfig")
+					local status_ok, lspconfig = pcall(require, "lspconfig")
+					if not status_ok then
+						return
+					end
 					lspconfig.tailwindcss.setup({
 						capabilities = capabilities,
 						on_attach = function(client, bufnr)
@@ -114,7 +126,10 @@ return {
 					})
 				end,
 				["jsonls"] = function()
-					local lspconfig = require("lspconfig")
+					local status_ok, lspconfig = pcall(require, "lspconfig")
+					if not status_ok then
+						return
+					end
 					lspconfig.jsonls.setup({
 						capabilities = capabilities,
 						on_attach = function(client, bufnr)

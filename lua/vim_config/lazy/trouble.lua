@@ -4,7 +4,7 @@ return {
             require("trouble").setup({ })
 
             vim.keymap.set("n", "<leader>tt", function()
-                require("trouble").toggle()
+                require("trouble").toggle("diagnostics")
             end, { desc = "Trouble: Toggle" })
 
             vim.keymap.set("n", "[t", function()
@@ -12,7 +12,7 @@ return {
             end, { desc = "Trouble: Next" })
 
             vim.keymap.set("n", "]t", function()
-                require("trouble").previous({skip_groups = true, jump = true});
+                require("trouble").prev({skip_groups = true, jump = true});
             end, { desc = "Trouble: Previous" })
 
         end

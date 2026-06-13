@@ -55,6 +55,7 @@ autocmd('LspAttach', {
         vim.keymap.set("n", "K", function() vim.lsp.buf.hover() end, { buffer = bufnr, desc = "LSP: Hover information" })
         vim.keymap.set("n", "<leader>vws", function() vim.lsp.buf.workspace_symbol() end, { buffer = bufnr, desc = "LSP: Workspace symbol" })
         vim.keymap.set("n", "<leader>vd", function() vim.diagnostic.open_float() end, { buffer = bufnr, desc = "LSP: Open diagnostic float" })
+        vim.keymap.set("n", "<leader>vD", function() vim.diagnostic.setloclist() end, { buffer = bufnr, desc = "LSP: Diagnostic list" })
         vim.keymap.set("n", "<leader>vca", function() vim.lsp.buf.code_action() end, { buffer = bufnr, desc = "LSP: Code action" })
         vim.keymap.set("n", "<leader>vrr", function() vim.lsp.buf.references() end, { buffer = bufnr, desc = "LSP: Show references" })
         vim.keymap.set("n", "<leader>vrn", function() vim.lsp.buf.rename() end, { buffer = bufnr, desc = "LSP: Rename symbol" })

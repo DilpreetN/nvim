@@ -15,10 +15,10 @@ variables:
     - "[ -f lazy-lock.json ] && cp lazy-lock.json build/nvim-config/nvim/ || echo 'lazy-lock.json not found, skipping'"
     - |
       if [ "$TARGET_OS" = "linux" ]; then
-        URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-linux64.tar.gz"
+        URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-linux-x86_64.tar.gz"
         curl -fL "$URL" -o nvim.tar.gz
         tar xzf nvim.tar.gz -C build/
-        mv build/nvim-linux64 build/nvim-bin
+        mv build/nvim-linux-x86_64 build/nvim-bin
       elif [ "$TARGET_OS" = "macos" ]; then
         URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-macos-x86_64.tar.gz"
         curl -fL "$URL" -o nvim.tar.gz

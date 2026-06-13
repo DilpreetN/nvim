@@ -14,16 +14,16 @@ return {
             ls.filetype_extend("javascript", { "jsdoc" })
 
             --- TODO: What is expand?
-            vim.keymap.set({"i"}, "<C-s>e", function() ls.expand() end, {silent = true})
+            vim.keymap.set({"i"}, "<C-s>e", function() ls.expand() end, {silent = true, desc = "Snippet: Expand"})
 
-            vim.keymap.set({"i", "s"}, "<C-s>;", function() ls.jump(1) end, {silent = true})
-            vim.keymap.set({"i", "s"}, "<C-s>,", function() ls.jump(-1) end, {silent = true})
+            vim.keymap.set({"i", "s"}, "<C-s>;", function() ls.jump(1) end, {silent = true, desc = "Snippet: Jump next"})
+            vim.keymap.set({"i", "s"}, "<C-s>,", function() ls.jump(-1) end, {silent = true, desc = "Snippet: Jump previous"})
 
             vim.keymap.set({"i", "s"}, "<C-E>", function()
                 if ls.choice_active() then
                     ls.change_choice(1)
                 end
-            end, {silent = true})
+            end, {silent = true, desc = "Snippet: Next choice"})
         end,
     }
 }

@@ -27,5 +27,7 @@ vim.opt.signcolumn = "yes"
 vim.opt.isfname:append("@-@")
 
 vim.opt.updatetime = 50
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
 
 vim.opt.colorcolumn = "80"

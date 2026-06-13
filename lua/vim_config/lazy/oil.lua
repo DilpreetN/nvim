@@ -5,8 +5,8 @@ return {
             "icon",
         },
         keymaps = {
-            ["<C-r>"] = "actions.refresh",
-            ["<leader>qq"] = "actions.close",
+            ["<C-r>"] = { "actions.refresh", desc = "Refresh" },
+            ["<leader>qq"] = { "actions.close", desc = "Close" },
         },
         skip_confirm_for_simple_edits = true,
         constrain_cursor = "editable",

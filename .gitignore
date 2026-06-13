@@ -2,3 +2,7 @@ plugin/packer_compiled.lua
 
 .idea/
 /tmp/
+nvim-portable-*.tar.gz
+artifacts.zip
+nixvim/
+

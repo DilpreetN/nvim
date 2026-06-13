@@ -59,9 +59,23 @@ backup_existing() {
 
     for dir in "${DIRS_TO_BACKUP[@]}"; do
         if [ -d "$dir" ]; then
-            dirname=$(basename "$dir")
-            echo "Backing up $dir..."
-            mv "$dir" "$BACKUP_DIR_BASE/$dirname"
+            # Map the directory to a fixed name for the backup folder
+            # to remain compatible with rollback.sh
+            case "$dir" in
+                "$HOME/.config/nvim"|"$HOME/AppData/Local/nvim")
+                    backup_name="nvim" ;;
+                "$HOME/.local/share/nvim"|"$HOME/AppData/Local/nvim-data")
+                    backup_name="nvim-data" ;;
+                "$HOME/.local/state/nvim"|"$HOME/AppData/Local/nvim-state")
+                    backup_name="nvim-state" ;;
+                "$HOME/.cache/nvim"|"$HOME/AppData/Local/nvim-cache")
+                    backup_name="nvim-cache" ;;
+                *)
+                    backup_name=$(basename "$dir") ;;
+            esac
+
+            echo "Backing up $dir to $BACKUP_DIR_BASE/$backup_name..."
+            mv "$dir" "$BACKUP_DIR_BASE/$backup_name"
         fi
     done
     

@@ -1,4 +1,4 @@
-image: alpine:latest
+image: ubuntu:latest
 
 stages:
   - build
@@ -8,7 +8,7 @@ variables:
 
 .build_template:
   before_script:
-    - apk add --no-cache curl git lua unzip tar bash build-base
+    - apt-get update && apt-get install -y curl git unzip tar bash build-essential
   script:
     - mkdir -p build/nvim-config/nvim
     - cp -r lua init.lua build/nvim-config/nvim/

@@ -157,4 +157,11 @@ install_artifact() {
 backup_existing
 install_artifact
 
+for profile in "$HOME/.bashrc" "$HOME/.profile" "$HOME/.zshrc"; do
+    if [ -f "$profile" ] && ! grep -q "NVIM_AIRGAPPED" "$profile"; then
+        echo 'export NVIM_AIRGAPPED=1' >> "$profile"
+        echo "Added NVIM_AIRGAPPED=1 to $profile"
+    fi
+done
+
 echo "Done. If you encounter issues, run ./rollback.sh to restore previous configuration."

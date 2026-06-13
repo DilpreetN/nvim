@@ -138,12 +138,12 @@ install_artifact() {
         # but here we are in a bash script, so likely git bash.
         # For WSL, we should use symlinks as usual since it's Linux.
         cp -rf "$INSTALL_DIR/nvim-config/nvim" "$DEST_CONFIG"
-        cp -rf "$INSTALL_DIR/nvim-data" "$DEST_DATA"
-        cp -rf "$INSTALL_DIR/nvim-state" "$DEST_STATE"
+        cp -rf "$INSTALL_DIR/nvim-data/nvim" "$DEST_DATA"
+        cp -rf "$INSTALL_DIR/nvim-state/nvim" "$DEST_STATE"
     else
         ln -sfn "$INSTALL_DIR/nvim-config/nvim" "$DEST_CONFIG"
-        ln -sfn "$INSTALL_DIR/nvim-data" "$DEST_DATA"
-        ln -sfn "$INSTALL_DIR/nvim-state" "$DEST_STATE"
+        ln -sfn "$INSTALL_DIR/nvim-data/nvim" "$DEST_DATA"
+        ln -sfn "$INSTALL_DIR/nvim-state/nvim" "$DEST_STATE"
     fi
 
     rm -rf tmp_nvim_install

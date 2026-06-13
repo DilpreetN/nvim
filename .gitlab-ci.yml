@@ -1,0 +1,57 @@
+image: alpine:latest
+
+stages:
+  - build
+
+variables:
+  NVIM_VERSION: "v0.12"
+
+.build_template:
+  before_script:
+    - apk add --no-cache curl git lua unzip tar bash build-base
+  script:
+    - mkdir -p build/nvim-config/nvim
+    - cp -r lua init.lua lazy-lock.json build/nvim-config/nvim/
+    - |
+      if [ "$TARGET_OS" = "linux" ]; then
+        URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-linux-x86_64.tar.gz"
+        curl -LO "$URL"
+        tar xzf nvim-linux-x86_64.tar.gz -C build/
+        mv build/nvim-linux64 build/nvim-bin
+      elif [ "$TARGET_OS" = "macos" ]; then
+        URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-macos-x86_64.tar.gz"
+        curl -LO "$URL"
+        tar xzf nvim-macos-x86_64.tar.gz -C build/
+        mv build/nvim-macos-x86_64 build/nvim-bin
+      elif [ "$TARGET_OS" = "windows" ]; then
+        URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-win64.zip"
+        curl -LO "$URL"
+        unzip nvim-win64.zip -d build/
+        mv build/nvim-win64 build/nvim-bin
+      fi
+    - export XDG_CONFIG_HOME="$(pwd)/build/nvim-config"
+    - export XDG_DATA_HOME="$(pwd)/build/nvim-data"
+    - export XDG_STATE_HOME="$(pwd)/build/nvim-state"
+    # Pre-install plugins and LSPs
+    - ./build/nvim-bin/bin/nvim --headless "+Lazy! sync" +qa
+    - ./build/nvim-bin/bin/nvim --headless "+MasonInstall lua-language-server rust-analyzer vtsls tailwindcss-language-server angular-language-server json-lsp sqls emmet-ls delve codelldb stylua prettier sql-formatter" +qa
+    # Package everything
+    - tar -czf nvim-portable-${TARGET_OS}.tar.gz build/
+  artifacts:
+    paths:
+      - nvim-portable-${TARGET_OS}.tar.gz
+
+linux_build:
+  extends: .build_template
+  variables:
+    TARGET_OS: "linux"
+
+macos_build:
+  extends: .build_template
+  variables:
+    TARGET_OS: "macos"
+
+windows_build:
+  extends: .build_template
+  variables:
+    TARGET_OS: "windows"

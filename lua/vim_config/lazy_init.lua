@@ -6,7 +6,17 @@ require("lazy").setup({
     rocks = {
         enabled = false,
     },
+    install = {
+        missing = false,
+    },
+    checker = {
+        enabled = false,
+    },
     change_detection = {
         enabled = false,
+    },
+    git = {
+        -- prevent any git fetch/clone attempts
+        timeout = 0,
     },
 })

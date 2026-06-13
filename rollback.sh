@@ -27,9 +27,17 @@ fi
 # Detect TARGET_OS from backup
 if [ -f "$LATEST_BACKUP/target_os" ]; then
     TARGET_OS=$(cat "$LATEST_BACKUP/target_os")
-else
+fi
+
+# Current OS detection (useful for IS_WSL detection)
+OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+IS_WSL=false
+if [[ -f /proc/version ]] && grep -qi microsoft /proc/version; then
+    IS_WSL=true
+fi
+
+if [ -z "${TARGET_OS:-}" ]; then
     # Fallback to current OS detection
-    OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
     case "$OS" in
         linux*)  TARGET_OS="linux" ;;
         darwin*) TARGET_OS="macos" ;;

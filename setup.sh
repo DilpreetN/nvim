@@ -9,12 +9,21 @@ BACKUP_DIR_BASE="$HOME/.nvim_backups/backup_$(date +%Y%m%d_%H%M%S)"
 
 # --- OS Detection ---
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+IS_WSL=false
+if [[ -f /proc/version ]] && grep -qi microsoft /proc/version; then
+    IS_WSL=true
+fi
+
 case "$OS" in
     linux*)  TARGET_OS="linux" ;;
     darwin*) TARGET_OS="macos" ;;
     msys*|mingw*|cygwin*) TARGET_OS="windows" ;;
     *) echo "Unsupported OS: $OS"; exit 1 ;;
 esac
+
+if [ "$IS_WSL" = true ]; then
+    echo "Running on WSL"
+fi
 
 ARTIFACT_FILE="${ARTIFACT_NAME_BASE}-${TARGET_OS}.tar.gz"
 
@@ -37,8 +46,8 @@ backup_existing() {
         "$HOME/.cache/nvim"
     )
 
-    if [[ "$TARGET_OS" == "windows" ]]; then
-        # On Windows, Neovim uses %LOCALAPPDATA% and %USERPROFILE%\AppData\Local etc.
+    if [[ "$TARGET_OS" == "windows" ]] && [[ "$IS_WSL" == "false" ]]; then
+        # On Windows (native), Neovim uses %LOCALAPPDATA% and %USERPROFILE%\AppData\Local etc.
         # Git Bash often maps these.
         DIRS_TO_BACKUP=(
             "$HOME/AppData/Local/nvim"
@@ -110,9 +119,18 @@ install_artifact() {
     mkdir -p "$(dirname "$DEST_STATE")"
 
     # Instead of just symlinking the whole thing, we link the specific parts
-    ln -sfn "$INSTALL_DIR/nvim-config/nvim" "$DEST_CONFIG"
-    ln -sfn "$INSTALL_DIR/nvim-data" "$DEST_DATA"
-    ln -sfn "$INSTALL_DIR/nvim-state" "$DEST_STATE"
+    if [[ "$TARGET_OS" == "windows" ]] && [[ "$IS_WSL" == "false" ]]; then
+        # On Windows (native), we might want to copy instead of symlink if ln doesn't work well
+        # but here we are in a bash script, so likely git bash.
+        # For WSL, we should use symlinks as usual since it's Linux.
+        cp -rf "$INSTALL_DIR/nvim-config/nvim" "$DEST_CONFIG"
+        cp -rf "$INSTALL_DIR/nvim-data" "$DEST_DATA"
+        cp -rf "$INSTALL_DIR/nvim-state" "$DEST_STATE"
+    else
+        ln -sfn "$INSTALL_DIR/nvim-config/nvim" "$DEST_CONFIG"
+        ln -sfn "$INSTALL_DIR/nvim-data" "$DEST_DATA"
+        ln -sfn "$INSTALL_DIR/nvim-state" "$DEST_STATE"
+    fi
 
     rm -rf tmp_nvim_install
     

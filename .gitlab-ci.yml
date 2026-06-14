@@ -37,8 +37,10 @@ variables:
     - ./build/nvim-bin/bin/nvim --headless "+Lazy! sync" +qa
     - ./build/nvim-bin/bin/nvim --headless "+MasonInstall lua-language-server rust-analyzer vtsls tailwindcss-language-server angular-language-server json-lsp sqls emmet-ls stylua prettier sql-formatter" +qa
     - ./build/nvim-bin/bin/nvim --headless "+lua local registry = require('mason-registry'); local packages = {'lua-language-server', 'rust-analyzer', 'vtsls', 'tailwindcss-language-server', 'angular-language-server', 'json-lsp', 'sqls', 'emmet-ls', 'stylua', 'prettier', 'sql-formatter'}; local all_installed = false; while not all_installed do all_installed = true; for _, p in ipairs(packages) do if not registry.is_installed(p) then all_installed = false; break end end if not all_installed then vim.wait(5000) end end" +qa
-    # Package everything
-    - tar -czf nvim-portable-${TARGET_OS}.tar.gz build/
+    # Verify lazy plugins were installed
+    - test -d build/nvim-data/nvim/lazy && echo "Lazy plugins present:" && ls build/nvim-data/nvim/lazy | wc -l
+    # Package everything including nvim-data/nvim/lazy
+    - tar -czf nvim-portable-${TARGET_OS}.tar.gz build/nvim-bin build/nvim-config build/nvim-data build/nvim-state
   artifacts:
     paths:
       - nvim-portable-${TARGET_OS}.tar.gz

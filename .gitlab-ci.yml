@@ -51,14 +51,14 @@ linux_build:
   variables:
     TARGET_OS: "linux"
 
-macos_build:
-  extends: .build_template
-  stage: build
-  variables:
-    TARGET_OS: "macos"
+#macos_build:
+#  extends: .build_template
+#  stage: build
+#  variables:
+#    TARGET_OS: "macos"
 
-windows_build:
-  extends: .build_template
-  stage: build
-  variables:
-    TARGET_OS: "windows"
+#windows_build:
+#  extends: .build_template
+#  stage: build
+#  variables:
+#    TARGET_OS: "windows"

@@ -2,6 +2,15 @@
 
 A customized Neovim configuration optimized for Rust, React, .NET, Angular, SQL, and more. This setup uses `lazy.nvim` for plugin management and supports both a standard Lua-based config and a NixVim-based setup.
 
+## Setup (Direct git pull)
+
+```sh
+git submodule update --init --recursive
+chmod +x symlink.sh && ./symlink.sh
+```
+
+Open `nvim` and run `:Lazy sync` to install plugins.
+
 ## 🚀 Plugins
 
 ### 📦 Plugin Manager

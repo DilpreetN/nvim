@@ -1,0 +1,16 @@
+# Repo machinery — not part of the live nvim config.
+# NOTE: providing this file overrides stow's built-in default ignore list,
+# so VCS files must be listed explicitly here too.
+^/\.git
+\.gitignore
+\.gitmodules
+\.gitlab-ci\.yml
+^/README\.md$
+^/env\.sh$
+^/setup\.sh$
+^/rollback\.sh$
+^/stow\.sh$
+^/symlink\.sh$
+^/flake\.nix$
+^/flake\.lock$
+\.stow-local-ignore

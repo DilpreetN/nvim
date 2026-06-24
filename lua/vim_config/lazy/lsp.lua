@@ -175,6 +175,8 @@ return {
 
 		vim.diagnostic.config({
 			-- update_in_insert = true,
+			virtual_lines = { current_line = true },
+			severity_sort = true,
 			float = {
 				focusable = false,
 				style = "minimal",

@@ -60,8 +60,16 @@ autocmd('LspAttach', {
         vim.keymap.set("n", "<leader>vrr", function() vim.lsp.buf.references() end, { buffer = bufnr, desc = "LSP: Show references" })
         vim.keymap.set("n", "<leader>vrn", function() vim.lsp.buf.rename() end, { buffer = bufnr, desc = "LSP: Rename symbol" })
         vim.keymap.set("i", "<C-h>", function() vim.lsp.buf.signature_help() end, { buffer = bufnr, desc = "LSP: Signature help" })
-        vim.keymap.set("n", "[d", function() vim.diagnostic.goto_next() end, { buffer = bufnr, desc = "LSP: Next diagnostic" })
-        vim.keymap.set("n", "]d", function() vim.diagnostic.goto_prev() end, { buffer = bufnr, desc = "LSP: Previous diagnostic" })
+        vim.keymap.set("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, { buffer = bufnr, desc = "LSP: Next diagnostic" })
+        vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, { buffer = bufnr, desc = "LSP: Previous diagnostic" })
+        vim.keymap.set("n", "<leader>vl", function()
+            local config = vim.diagnostic.config()
+            if config.virtual_lines then
+                vim.diagnostic.config({ virtual_lines = false })
+            else
+                vim.diagnostic.config({ virtual_lines = { current_line = true } })
+            end
+        end, { buffer = bufnr, desc = "LSP: Toggle virtual lines" })
     end
 })
 

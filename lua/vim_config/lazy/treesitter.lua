@@ -1,80 +1,62 @@
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
+		branch = "main",
 		build = ":TSUpdate",
 		lazy = false,
 		priority = 1000,
 		config = function()
-			local status_ok, configs = pcall(require, "nvim-treesitter.configs")
-			if not status_ok then
-				return
+			local ts = require("nvim-treesitter")
+			local ensure = {
+				"lua", "vim", "vimdoc", "query",
+				"javascript", "typescript", "tsx",
+				"html", "css", "json", "gitignore",
+				"rust", "c_sharp", "sql",
+			}
+
+			-- Install missing parsers ONLY where the tree-sitter CLI exists
+			-- (dev machines + CI). Airgapped/portable targets have no CLI and rely
+			-- on parsers pre-compiled into the portable tarball — no network needed.
+			if vim.fn.executable("tree-sitter") == 1 then
+				local installed = require("nvim-treesitter.config").get_installed("parsers")
+				local missing = vim.tbl_filter(function(lang)
+					return not vim.tbl_contains(installed, lang)
+				end, ensure)
+				if #missing > 0 then
+					ts.install(missing) -- async; non-blocking at startup
+				end
 			end
 
-			configs.setup({
-				-- A list of parser names, or "all"
-				ensure_installed = {
-					"lua",
-					"vim",
-					"vimdoc",
-					"query",
-					"javascript",
-					"typescript",
-					"tsx",
-					"html",
-					"css",
-					"json",
-					"gitignore",
-					"rust",
-					"c_sharp",
-					"sql",
-				},
-
-				-- Install parsers synchronously (only applied to `ensure_installed`)
-				sync_install = false,
-
-				-- Automatically install missing parsers when entering buffer
-				-- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
-				auto_install = true,
-
-				highlight = {
-					-- `false` will disable the whole extension
-					enable = true,
-
-					-- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-					-- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-					-- Using this option may slow down your editor, and you may see some duplicate highlights.
-					-- Instead of true it can also be a list of languages
-					additional_vim_regex_highlighting = false,
-				},
-			})
-
+			-- Highlighting is provided by Neovim core (not this plugin) on `main`.
+			-- Enable per-buffer via FileType autocmd; pcall is a no-op for buffers
+			-- whose parser isn't installed yet.
 			local group = vim.api.nvim_create_augroup("ThePrimeagenTreesitter", { clear = true })
-			vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
+			vim.api.nvim_create_autocmd("FileType", {
 				group = group,
-				callback = function()
-					if vim.bo.buftype ~= "" then
+				callback = function(args)
+					if vim.bo[args.buf].buftype ~= "" then
 						return
 					end
-
-					pcall(vim.treesitter.start, 0)
+					pcall(vim.treesitter.start, args.buf)
 				end,
 			})
 		end,
 	},
 	{
 		"nvim-treesitter/nvim-treesitter-textobjects",
+		branch = "main",
 		lazy = false,
 		config = function()
 			require("nvim-treesitter-textobjects").setup({
-				select = {
-					enable = true,
-					lookahead = true,
-					keymaps = {
-						["af"] = "@function.outer",
-						["if"] = "@function.inner",
-					},
-				},
+				select = { lookahead = true },
 			})
+			local sel = require("nvim-treesitter-textobjects.select")
+			vim.keymap.set({ "x", "o" }, "af", function()
+				sel.select_textobject("@function.outer", "textobjects")
+			end, { desc = "Select outer function" })
+			vim.keymap.set({ "x", "o" }, "if", function()
+				sel.select_textobject("@function.inner", "textobjects")
+			end, { desc = "Select inner function" })
 		end,
 	},
 }

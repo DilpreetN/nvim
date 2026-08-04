@@ -90,8 +90,25 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
+
+          # Some plugin repos ship symlinks (dev docs: AGENTS.md, shared .luacheckrc). On
+          # windows-latest git checks them out as real Windows symlinks. Drop any broken ones
+          # so the dereferencing copy below can't abort mid-way.
+          find build/nvim build/nvim-data -xtype l -print -delete || true
+
+          # -L dereferences remaining symlinks into regular files. git-bash can't recreate
+          # Windows symlinks, so plain `cp -r` fails with "cannot create symbolic link".
+          # Explicit subdir allowlist keeps go-build / LocalAppData cache bloat out of dist.
           cp -rL build/nvim build/nvim-data dist/
           cp setup.sh rollback.sh dist/
+
+          # Fail loud if staging silently dropped the payload or installers.
+          if [ -z "$(ls -A dist/nvim-data/lazy 2>/dev/null)" ]; then
+            echo "ERROR: dist/nvim-data/lazy is empty — plugins not staged"; exit 1
+          fi
+          for f in dist/setup.sh dist/rollback.sh; do
+            [ -f "$f" ] || { echo "ERROR: $f missing from dist"; exit 1; }
+          done
 
       - name: Create zip
         shell: pwsh

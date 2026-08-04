@@ -1,0 +1,110 @@
+name: Build Neovim Windows Artifact
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  NVIM_VERSION: "v0.12.3"
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # tree-sitter-cli is required by nvim-treesitter (main branch) to compile parsers
+      - name: Install tree-sitter-cli
+        run: npm install -g tree-sitter-cli
+
+      # Set up MSVC so tree-sitter-cli can find cl.exe when compiling parsers
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      # Download nvim for the build step only — not shipped in the artifact
+      - name: Download Neovim (build-time only)
+        shell: pwsh
+        run: |
+          $url = "https://github.com/neovim/neovim/releases/download/$env:NVIM_VERSION/nvim-win64.zip"
+          Invoke-WebRequest -Uri $url -OutFile nvim.zip
+          Expand-Archive nvim.zip -DestinationPath .
+          Rename-Item nvim-win64 nvim-bin
+
+      # Stage config into build/nvim/ so nvim finds it via LOCALAPPDATA override
+      - name: Stage config
+        shell: bash
+        run: |
+          mkdir -p build/nvim
+          cp -r lua init.lua vendor lazy-lock.json build/nvim/
+
+      # Override LOCALAPPDATA so nvim writes plugins/LSPs/parsers into build/nvim-data/
+      # (stdpath('config') = %LOCALAPPDATA%\nvim, stdpath('data') = %LOCALAPPDATA%\nvim-data)
+      # Git Bash converts the POSIX path to a Windows path when passing to nvim.exe
+      - name: Pre-install plugins, LSPs, and treesitter parsers
+        shell: bash
+        run: |
+          export LOCALAPPDATA="$(pwd)/build"
+          NVIM="./nvim-bin/bin/nvim.exe"
+
+          echo "--- Syncing lazy plugins ---"
+          "$NVIM" --headless "+Lazy! sync" +qa
+
+          echo "--- Installing Mason tools ---"
+          "$NVIM" --headless "+MasonInstall lua-language-server rust-analyzer vtsls tailwindcss-language-server angular-language-server json-lsp sqls emmet-ls stylua prettier sql-formatter" +qa
+
+          echo "--- Waiting for Mason installs to complete ---"
+          "$NVIM" --headless "+lua local registry = require('mason-registry'); local packages = {'lua-language-server', 'rust-analyzer', 'vtsls', 'tailwindcss-language-server', 'angular-language-server', 'json-lsp', 'sqls', 'emmet-ls', 'stylua', 'prettier', 'sql-formatter'}; local all_installed = false; while not all_installed do all_installed = true; for _, p in ipairs(packages) do if not registry.is_installed(p) then all_installed = false; break end end if not all_installed then vim.wait(5000) end end" +qa
+
+          echo "--- Compiling treesitter parsers ---"
+          "$NVIM" --headless -c "lua require('nvim-treesitter').install({'lua','vim','vimdoc','query','javascript','typescript','tsx','html','css','json','gitignore','rust','c_sharp','sql'}):wait(600000)" -c "qa"
+
+      # Fail loudly if plugins or parsers are missing — do not produce a broken artifact
+      - name: Verify plugins and parsers
+        shell: bash
+        run: |
+          LAZY_COUNT=$(ls build/nvim-data/lazy 2>/dev/null | wc -l || echo 0)
+          PARSER_COUNT=$(ls build/nvim-data/site/parser 2>/dev/null | wc -l || echo 0)
+          echo "Lazy plugins: $LAZY_COUNT"
+          echo "Treesitter parsers: $PARSER_COUNT"
+          if [ "$LAZY_COUNT" -eq 0 ]; then
+            echo "ERROR: No lazy plugins found in build/nvim-data/lazy"
+            exit 1
+          fi
+          if [ "$PARSER_COUNT" -eq 0 ]; then
+            echo "ERROR: No treesitter parsers found — check MSVC / tree-sitter-cli setup"
+            exit 1
+          fi
+
+      # Bundle: config (nvim/) + data (nvim-data/) + installer scripts
+      - name: Bundle artifact
+        shell: bash
+        run: cp setup.sh rollback.sh build/
+
+      - name: Create zip
+        shell: pwsh
+        run: Compress-Archive -Path build\* -DestinationPath nvim-portable-windows.zip
+
+      # Always upload as a workflow artifact (available without GitHub login for 14 days)
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nvim-portable-windows
+          path: nvim-portable-windows.zip
+          retention-days: 14
+
+      # On tag push: create a public GitHub Release with the zip as a permanent download
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: nvim-portable-windows.zip
+          generate_release_notes: true

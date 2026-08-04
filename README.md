@@ -6,7 +6,7 @@ A customized Neovim configuration optimized for Rust, React, .NET, Angular, SQL,
 
 ```sh
 git submodule update --init --recursive
-chmod +x symlink.sh && ./symlink.sh
+chmod +x stow.sh && ./stow.sh
 ```
 
 Open `nvim` and run `:Lazy sync` to install plugins.
@@ -153,44 +153,44 @@ Open `nvim` and run `:Lazy sync` to install plugins.
 
 ---
 
-## 📦 Portable Artifacts (GitLab CI)
+## 📦 Portable Artifact (Windows Airgapped)
 
-This project includes a GitLab CI configuration to build self-contained Neovim artifacts for Linux, macOS, and Windows. These artifacts include:
-- Neovim binary.
-- All plugins (pre-synced via `lazy.nvim`).
-- All required LSP servers, debuggers, and formatters (pre-installed via `mason.nvim`).
+GitHub Actions builds a self-contained Windows artifact containing pre-installed plugins (lazy.nvim), LSP servers, DAP adapters, and treesitter parsers — no internet required on the target machine.
 
-### Automated Setup
-To install the portable version:
-1. Download the `nvim-portable-<os>.tar.gz` artifact for your platform from GitLab CI.
-2. Place `setup.sh` in the same directory as the artifact.
-3. Run the setup script:
+**Prerequisites on the target:** Neovim and Node.js must already be installed.
+
+**Artifact contents:**
+- `nvim/` — config (lua, init.lua, vendor/lazy.nvim, lazy-lock.json)
+- `nvim-data/` — pre-installed lazy plugins, Mason tools, treesitter parsers (Windows-native binaries)
+- `setup.sh` / `rollback.sh`
+
+### Install
+
+1. Download `nvim-portable-windows.zip` from the [latest GitHub Release](../../releases/latest).
+2. Extract the zip.
+3. Run in **git-bash**:
    ```bash
    chmod +x setup.sh
    ./setup.sh
    ```
-The script will:
-- Detect your OS.
-- Backup your existing Neovim configuration (`~/.config/nvim`, etc.) to `~/.nvim_backups/`.
-- Install Neovim and the configuration to `~/.local/nvim-portable/`.
-- Symlink the configuration to standard paths so Neovim works out-of-the-box.
+
+The script backs up any existing `%LOCALAPPDATA%\nvim` and `%LOCALAPPDATA%\nvim-data`, then copies the bundled config and data into place.
 
 ### Rollback
-If you need to revert to your previous configuration:
+
 ```bash
 chmod +x rollback.sh
 ./rollback.sh
 ```
-This will restore the latest backup found in `~/.nvim_backups/`.
 
-### Manual Usage (Optional)
-1. Download the artifact for your platform (`nvim-portable-<os>.tar.gz`).
-2. Extract the archive.
-3. To run Neovim with the bundled config and data:
-   ```bash
-   # Linux/macOS
-   export XDG_CONFIG_HOME=$(pwd)/build/nvim-config
-   export XDG_DATA_HOME=$(pwd)/build/nvim-data
-   ./build/nvim-bin/bin/nvim
-   ```
-   *Note: For Windows, use the equivalent PowerShell/CMD commands to set environment variables.*
+Restores the most recent backup from `~/.nvim_backups/`.
+
+### Building a new release
+
+Push a `v*` tag:
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The GitHub Actions workflow runs on `windows-latest`, compiles Windows-native binaries, and publishes a Release with the zip attached.

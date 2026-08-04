@@ -90,7 +90,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          cp -r build/nvim build/nvim-data dist/
+          cp -rL build/nvim build/nvim-data dist/
           cp setup.sh rollback.sh dist/
 
       - name: Create zip

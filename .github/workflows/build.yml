@@ -48,15 +48,27 @@ jobs:
 
       # Override LOCALAPPDATA so nvim writes plugins/LSPs/parsers into build/nvim-data/
       # (stdpath('config') = %LOCALAPPDATA%\nvim, stdpath('data') = %LOCALAPPDATA%\nvim-data)
-      # Git Bash converts the POSIX path to a Windows path when passing to nvim.exe
+      # Must be a real Windows path — nvim.exe cannot resolve a git-bash POSIX path (/d/a/...),
+      # so stdpath('config') would point nowhere and init.lua would never load.
       - name: Pre-install plugins, LSPs, and treesitter parsers
         shell: bash
         run: |
-          export LOCALAPPDATA="$(pwd)/build"
+          export LOCALAPPDATA="$(cygpath -w "$(pwd)/build")"
           NVIM="./nvim-bin/bin/nvim.exe"
+          echo "LOCALAPPDATA=$LOCALAPPDATA"
+
+          echo "--- stdpath sanity ---"
+          "$NVIM" --headless '+lua io.stderr:write("config="..vim.fn.stdpath("config").."\ndata="..vim.fn.stdpath("data").."\n")' +qa
 
           echo "--- Syncing lazy plugins ---"
           "$NVIM" --headless "+Lazy! sync" +qa
+
+          # Fail fast: if config loaded correctly, Lazy installs plugins here.
+          LAZY_N=$(ls build/nvim-data/lazy 2>/dev/null | wc -l)
+          echo "Lazy plugins after sync: $LAZY_N"
+          if [ "$LAZY_N" -eq 0 ]; then
+            echo "ERROR: Lazy installed 0 plugins — staged config not loaded (check stdpath/LOCALAPPDATA above)"; exit 1
+          fi
 
           echo "--- Installing Mason tools ---"
           "$NVIM" --headless "+MasonInstall lua-language-server rust-analyzer vtsls tailwindcss-language-server angular-language-server json-lsp sqls emmet-ls stylua prettier sql-formatter" +qa

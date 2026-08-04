@@ -84,14 +84,18 @@ jobs:
             exit 1
           fi
 
-      # Bundle: config (nvim/) + data (nvim-data/) + installer scripts
-      - name: Bundle artifact
+      # Stage only the needed payload into dist/ — explicit allowlist so stray LocalAppData
+      # side-effects (go-build cache, Microsoft/, etc.) written under build/ are excluded.
+      - name: Stage dist
         shell: bash
-        run: cp setup.sh rollback.sh build/
+        run: |
+          mkdir -p dist
+          cp -r build/nvim build/nvim-data dist/
+          cp setup.sh rollback.sh dist/
 
       - name: Create zip
         shell: pwsh
-        run: Compress-Archive -Path build\* -DestinationPath nvim-portable-windows.zip
+        run: Compress-Archive -Path dist\* -DestinationPath nvim-portable-windows.zip
 
       # Always upload as a workflow artifact (available without GitHub login for 14 days)
       - name: Upload workflow artifact

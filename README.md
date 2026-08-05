@@ -185,6 +185,21 @@ chmod +x rollback.sh
 
 Restores the most recent backup from `~/.nvim_backups/`.
 
+### Troubleshooting
+
+**`E5113: Lua chunk: ... module 'vim.uri' not found`, or a wall of `E480`/`E488`/`E492` errors from `C:\Program Files\Vim\vim92\...`**
+
+Caused by a coexisting Vim install leaving `VIM` / `VIMRUNTIME` pointed at itself. Neovim honors `$VIMRUNTIME` (falling back to `$VIM`) when locating its own runtime, so it sources Vim 9.2's Vim9script runtime files (which it can't parse) and never finds its own Lua stdlib.
+
+`setup.sh` removes user-scope `VIM`/`VIMRUNTIME`, installs a `vim` → `nvim` shim on PATH (works in cmd, PowerShell, and git-bash), and adds a `vim=nvim` alias to both git-bash (`~/.bashrc`) and the PowerShell profile (`$PROFILE`) as a fallback in case Vim still precedes the shim on PATH. If it prints a machine-scope warning, finish the fix in an **elevated** PowerShell:
+
+```powershell
+[Environment]::SetEnvironmentVariable('VIM',$null,'Machine')
+[Environment]::SetEnvironmentVariable('VIMRUNTIME',$null,'Machine')
+```
+
+Open a new shell afterward — running shells keep the stale values.
+
 ### Building a new release
 
 Push a `v*` tag:
